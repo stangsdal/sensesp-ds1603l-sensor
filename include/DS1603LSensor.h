@@ -31,8 +31,8 @@ enum class DS1603LStatus {
  * @brief Configuration structure for DS1603L sensor
  */
 struct DS1603LConfig {
-  uint8_t tx_pin = 27;              ///< TX pin (ESP32 TX to sensor RX)
-  uint8_t rx_pin = 22;              ///< RX pin (ESP32 RX to sensor TX)
+  uint8_t tx_pin = 17;              ///< TX pin (ESP32 TX to sensor RX)
+  uint8_t rx_pin = 16;              ///< RX pin (ESP32 RX to sensor TX)
   uint32_t baud_rate = 9600;        ///< UART baud rate
   uint32_t read_timeout_ms = 5000;  ///< Read timeout
   uint32_t sensor_timeout_ms = 10000; ///< Sensor disconnect timeout

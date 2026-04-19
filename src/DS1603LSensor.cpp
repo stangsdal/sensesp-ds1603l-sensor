@@ -67,7 +67,7 @@ bool DS1603LSensor::init_driver() {
   }
 
   driver_handle_ = handle;
-  ESP_LOGI(TAG, "DS1603L driver initialized successfully");
+  ESP_LOGI(TAG, "DS1603L driver initialized successfully rx: %d tx: %d", c_config.rx_pin, c_config.tx_pin);
   return true;
 }
 
@@ -108,6 +108,8 @@ void DS1603LSensor::read_sensor_data() {
   ret = ds1603l_get_raw_reading(handle, &raw_distance);
   if (ret == ESP_OK) {
     raw_distance_ = raw_distance;
+  } else {
+    ESP_LOGW(TAG, "Failed to read raw distance: %s", esp_err_to_name(ret));
   }
 
   // Get sensor status
@@ -115,15 +117,23 @@ void DS1603LSensor::read_sensor_data() {
   ret = ds1603l_get_status(handle, &c_status);
   if (ret == ESP_OK) {
     status_ = static_cast<DS1603LStatus>(c_status);
+  } else {
+    ESP_LOGW(TAG, "Failed to read sensor status: %s", esp_err_to_name(ret));
   }
 
   // Check sensor health
   bool sensor_ok = false;
   ret = ds1603l_is_sensor_ok(handle, &sensor_ok);
   is_connected_ = (ret == ESP_OK && sensor_ok);
+  if (ret != ESP_OK) {
+    ESP_LOGW(TAG, "Failed to check sensor health: %s", esp_err_to_name(ret));
+  }
 
   // Check for new data
   ret = ds1603l_is_new_data_available(handle, &new_data_available_);
+  if (ret != ESP_OK) {
+    ESP_LOGW(TAG, "Failed to check new-data flag: %s", esp_err_to_name(ret));
+  }
 
   // Calculate level percentage if sensor is healthy
   if (is_connected_ && distance_mm != 0xFFFF) {
@@ -136,8 +146,11 @@ void DS1603LSensor::read_sensor_data() {
     level_percent_ = 0;
   }
 
-  ESP_LOGD(TAG, "Distance: %d mm, Raw: %d mm, Level: %d%%, Status: %d",
-           distance_mm, raw_distance_, level_percent_,
+  ESP_LOGD(TAG,
+           "Read: raw=%u mm filtered=%u mm level=%u%% connected=%s new_data=%s status_code=%d",
+           raw_distance_, filtered_distance_, level_percent_,
+           is_connected_ ? "true" : "false",
+           new_data_available_ ? "true" : "false",
            static_cast<int>(status_));
 }
 

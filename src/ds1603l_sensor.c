@@ -7,6 +7,7 @@
  */
 
 #include "ds1603l_sensor.h"
+
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -287,6 +288,10 @@ esp_err_t ds1603l_read(ds1603l_handle_t handle, uint16_t *distance_mm)
 
         // Process any incoming data
         process_uart_data(handle);
+
+        // Refresh current time after blocking read/processing so timeout logic
+        // compares against an up-to-date timestamp.
+        current_time = xTaskGetTickCount() * portTICK_PERIOD_MS;
     }
 
     // Check for sensor timeout
