@@ -7,6 +7,8 @@
 
 A reusable SensESP-integrated DS1603L ultrasonic distance sensor library for PlatformIO projects. This package is intentionally named differently from the ESP-IDF component to avoid repository and registry confusion.
 
+This repository includes a PlatformIO-focused adaptation and packaging by Peter Kristensen.
+
 ## Overview
 
 This component provides a complete, production-ready driver for the DS1603L ultrasonic distance sensor with:
@@ -415,5 +417,14 @@ This component is released under the same license as the parent project.
 
 ## Credits
 
+## History
+
+| Year | Milestone | Contributor |
+| ---- | --------- | ----------- |
+| 2018 | Original DS1603L library created | Wouter van Marle |
+| 2025 | ESP-IDF adaptation completed | Peter Kristensen |
+| 2026 | PlatformIO/SensESP adaptation and packaging completed | Peter Kristensen |
+
 - Original DS1603L library by Wouter van Marle (wouter@cityhydronics.hk, 2018)
 - ESP-IDF adaptation by Peter Kristensen (peter@stangsdal.dk, 2025)
+- PlatformIO/SensESP adaptation by Peter Kristensen (peter@stangsdal.dk, 2026)
