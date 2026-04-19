@@ -1,24 +1,30 @@
-# ESP-IDF DS1603L Sensor Component
+# SensESP DS1603L Sensor Library
 
+[![SensESP Compatible](https://img.shields.io/badge/SensESP-v3.0%2B-blue.svg)](https://github.com/SignalK/SensESP)
+[![PlatformIO Compatible](https://img.shields.io/badge/PlatformIO-Latest-blue.svg)](https://platformio.org)
 [![ESP-IDF Compatible](https://img.shields.io/badge/ESP--IDF-v5.0+-blue.svg)](https://github.com/espressif/esp-idf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A reusable ESP-IDF component for the DS1603L ultrasonic distance sensor, designed for tank level monitoring and distance measurement applications.
+A reusable SensESP-integrated DS1603L ultrasonic distance sensor library for PlatformIO projects. This package is intentionally named differently from the ESP-IDF component to avoid repository and registry confusion.
 
 ## Overview
 
-This component provides a complete, production-ready driver for the DS1603L ultrasonic distance sensor with the following features:
+This component provides a complete, production-ready driver for the DS1603L ultrasonic distance sensor with:
 
+- **SensESP Integration** - Native support for SensESP framework with sensor class extending `NumericSensor<float>`
+- **PlatformIO Support** - Full PlatformIO library support with automatic dependency management
 - **Thread-safe operation** with mutex protection for multi-task environments
 - **Moving average filtering** for stable and reliable readings
 - **Automatic sensor health monitoring** and timeout detection
 - **Level percentage calculation** for tank monitoring applications
-- **Clean C API** for easy integration into any ESP-IDF project
+- **C and C++ APIs** - Low-level C driver + high-level C++ SensESP wrapper
 - **Configurable parameters** for different use cases and environments
 - **Comprehensive error handling** with ESP-IDF standard error codes
 
 ## Features
 
+- ✅ SensESP `NumericSensor<float>` integration for IoT frameworks
+- ✅ PlatformIO library with automatic dependency resolution
 - ✅ UART communication with configurable pins and baud rate
 - ✅ Automatic packet validation with checksum verification
 - ✅ Configurable moving average filter (1-255 samples)
@@ -27,12 +33,14 @@ This component provides a complete, production-ready driver for the DS1603L ultr
 - ✅ Thread-safe API with mutex protection
 - ✅ Comprehensive error handling
 - ✅ Debug logging support
+- ✅ JSON data output for network integration
 
 ## Hardware Requirements
 
-- ESP32 or compatible ESP-IDF supported chip
+- ESP32 or compatible ESP-IDF supported microcontroller
 - DS1603L ultrasonic distance sensor
 - UART connection (TX/RX pins)
+- 3.3V/5V power supply for sensor
 
 ## Wiring
 
@@ -40,45 +48,95 @@ This component provides a complete, production-ready driver for the DS1603L ultr
 | ----------- | --------- | -------------------------------- |
 | VCC         | 3.3V/5V   | Power supply                     |
 | GND         | GND       | Ground                           |
-| TX          | GPIO (RX) | Sensor transmit to ESP receive   |
-| RX          | GPIO (TX) | Sensor receive from ESP transmit |
+| TX          | GPIO22*   | Sensor transmit to ESP receive   |
+| RX          | GPIO27*   | Sensor receive from ESP transmit |
+
+*Default pins - configurable in code
 
 ## Installation
 
-### Method 1: Git Submodule (Recommended)
+### Method 1: PlatformIO Library (Recommended for new projects)
 
-Add this component as a git submodule to your ESP-IDF project:
+For PlatformIO projects, add to `platformio.ini`:
+
+```ini
+[env:esp32]
+lib_deps =
+    sensesp-ds1603l-sensor
+```
+
+Or search for "sensesp-ds1603l-sensor" in PlatformIO's Library Manager.
+
+### Method 2: SensESP Integration (for SensESP projects)
+
+Add to your SensESP project's `platformio.ini`:
+
+```ini
+[env:esp32]
+lib_deps =
+    SignalK/SensESP@^3.0.0
+    sensesp-ds1603l-sensor
+```
+
+Then include the SensESP sensor class:
+
+```cpp
+#include "DS1603LSensor.h"
+```
+
+### Method 3: Manual Installation
+
+1. Clone the repository:
+```bash
+git clone https://github.com/stangsdal/sensesp-ds1603l-sensor.git
+```
+
+2. For PlatformIO: Copy to your project's `lib` folder
+3. For ESP-IDF: Copy to your project's `components` folder
+
+### Method 4: Git Submodule (for version control)
 
 ```bash
-# From your ESP-IDF project root
-git submodule add https://github.com/stangsdal/esp-ds1603l-sensor.git components/ds1603l_sensor
+git submodule add https://github.com/stangsdal/sensesp-ds1603l-sensor.git components/sensesp_ds1603l_sensor
 git submodule update --init --recursive
-```
-
-### Method 2: Direct Download
-
-1. Download or clone this repository:
-```bash
-git clone https://github.com/stangsdal/esp-ds1603l-sensor.git
-```
-
-2. Copy to your project's components directory:
-```bash
-cp -r esp-ds1603l-sensor /path/to/your/project/components/ds1603l_sensor
-```
-
-### Method 3: Global ESP-IDF Installation
-
-Install globally for all ESP-IDF projects:
-
-```bash
-git clone https://github.com/stangsdal/esp-ds1603l-sensor.git
-cp -r esp-ds1603l-sensor $IDF_PATH/components/ds1603l_sensor
 ```
 
 ## Usage
 
-### Basic Example
+### SensESP Integration (C++ - Recommended for IoT)
+
+```cpp
+#include "sensesp_app.h"
+#include "DS1603LSensor.h"
+
+using namespace sensesp;
+
+void setup() {
+    SensESPApp *app = new SensESPApp();
+
+    // Create sensor configuration
+    auto config = std::make_shared<DS1603LConfig>();
+    config->tx_pin = 27;
+    config->rx_pin = 22;
+    config->tank_height_mm = 1000;  // 1-meter tank
+    config->filter_size = 15;
+
+    // Create sensor (update every 2 seconds)
+    auto sensor = new DS1603LSensor(config, 2000);
+    sensor->set_display_name("Tank Distance");
+
+    // Connect to JSON output
+    sensor->connect_to(new JsonConsumer("/sensors/distance"));
+
+    app->start();
+}
+
+void loop() {
+    delay(1);
+}
+```
+
+### Pure C API (Low-level ESP-IDF)
 
 ```c
 #include "ds1603l_sensor.h"
@@ -160,6 +218,52 @@ void sensor_task(void *pvParameters)
         vTaskDelay(pdMS_TO_TICKS(100));
     }
 }
+```
+
+## PlatformIO Configuration
+
+### Quick Start
+
+Add to your `platformio.ini`:
+
+```ini
+[env:esp32]
+platform = espressif32
+board = esp32doit-devkit-v1
+framework = espidf
+
+lib_deps =
+    sensesp-ds1603l-sensor
+```
+
+### For SensESP Integration
+
+```ini
+[env:esp32]
+platform = espressif32
+board = esp32doit-devkit-v1
+framework = espidf
+
+lib_deps =
+    SignalK/SensESP@^3.0.0
+    sensesp-ds1603l-sensor
+
+build_flags =
+    -std=c++17
+    -fexceptions
+```
+
+### Build and Upload
+
+```bash
+# Build the project
+pio run
+
+# Build and upload to device
+pio run -t upload
+
+# Monitor serial output
+pio device monitor
 ```
 
 ## Configuration
@@ -297,13 +401,13 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Support
 
-- Create an [issue](https://github.com/stangsdal/esp-ds1603l-sensor/issues) for bug reports or feature requests
+- Create an [issue](https://github.com/stangsdal/sensesp-ds1603l-sensor/issues) for bug reports or feature requests
 - Check the [examples](examples/) directory for usage patterns
 - Review the API documentation in the header files
 
 ---
 
-**Made with ❤️ for the ESP-IDF community**
+**Made for the SensESP and ESP32 community**
 
 ## License
 

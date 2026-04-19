@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-04-19
+
+### Changed
+- Renamed published library identity to `sensesp-ds1603l-sensor` to avoid confusion with the ESP-IDF-only version.
+- Updated documentation examples and PlatformIO dependency strings to use the new name.
+- Renamed CMake project identifier to `sensesp_ds1603l_sensor`.
+
+### Fixed
+- Corrected CMake source path for the C driver to `src/ds1603l_sensor.c`.
+
 ## [1.0.0] - 2025-09-22
 
 ### Added
