@@ -57,6 +57,33 @@ This component provides a complete, production-ready driver for the DS1603L ultr
 
 ## Installation
 
+### PlatformIO `lib_deps` reference options
+
+You can reference this library in `platformio.ini` in three common ways:
+
+1. **Registry name** (recommended for stable releases):
+
+```ini
+lib_deps =
+    sensesp-ds1603l-sensor
+```
+
+2. **Git URL** (use latest branch or a tag/commit):
+
+```ini
+lib_deps =
+    https://github.com/stangsdal/sensesp-ds1603l-sensor.git
+```
+
+3. **Local path** (for development on your machine):
+
+```ini
+lib_deps =
+    /absolute/path/to/sensesp-ds1603l-sensor
+```
+
+PlatformIO uses the library manifest (`library.json`) and the standard `include/` + `src/` layout to find headers and source files automatically.
+
 ### Method 1: PlatformIO Library (Recommended for new projects)
 
 For PlatformIO projects, add to `platformio.ini`:
