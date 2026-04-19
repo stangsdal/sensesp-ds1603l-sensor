@@ -12,9 +12,9 @@
 #ifndef DS1603L_SENSOR_CPP_H
 #define DS1603L_SENSOR_CPP_H
 
-#include "sensesp.h"
-#include "sensors/numeric_sensor.h"
-#include "system/enum.h"
+#include <memory>
+
+#include "sensesp/sensors/sensor.h"
 
 namespace sensesp {
 
@@ -56,7 +56,7 @@ struct DS1603LConfig {
  * ds1603l->connect_to(new NumericThreshold(100.0, 500.0));
  * ```
  */
-class DS1603LSensor : public NumericSensor<float> {
+class DS1603LSensor : public Sensor<float> {
  public:
   /**
    * @brief Constructor with default configuration
@@ -77,7 +77,7 @@ class DS1603LSensor : public NumericSensor<float> {
   /**
    * @brief Update sensor reading - called by SensESP framework
    */
-  void update() override;
+  void update();
 
   /**
    * @brief Get raw (unfiltered) distance in mm
@@ -139,7 +139,7 @@ class DS1603LSensor : public NumericSensor<float> {
    * @brief Get the output value as distance in meters (for SensESP)
    * @return Distance in meters
    */
-  float get_output() const override {
+  float get_output() const {
     // Return filtered distance converted to meters
     return filtered_distance_ == 0xFFFF ? 0.0f : filtered_distance_ / 1000.0f;
   }
@@ -153,6 +153,8 @@ class DS1603LSensor : public NumericSensor<float> {
   bool is_connected_ = false;
   bool new_data_available_ = false;
   void *driver_handle_ = nullptr;  ///< Opaque handle to C driver
+  reactesp::RepeatEvent* repeat_event_ = nullptr;
+  unsigned long read_interval_ = 2000;
 
   /**
    * @brief Initialize the underlying C driver

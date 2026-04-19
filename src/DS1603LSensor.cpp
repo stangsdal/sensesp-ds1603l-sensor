@@ -12,21 +12,29 @@ static const char *TAG = "DS1603LSensor";
 namespace sensesp {
 
 DS1603LSensor::DS1603LSensor(unsigned long read_interval)
-    : NumericSensor<float>(read_interval) {
+    : Sensor<float>(""), read_interval_(read_interval) {
   config_ = std::make_shared<DS1603LConfig>();
   init_driver();
+  repeat_event_ = event_loop()->onRepeat(read_interval_, [this]() { update(); });
 }
 
 DS1603LSensor::DS1603LSensor(std::shared_ptr<DS1603LConfig> config,
                              unsigned long read_interval)
-    : NumericSensor<float>(read_interval), config_(config) {
+    : Sensor<float>(""), config_(config), read_interval_(read_interval) {
   if (!config_) {
     config_ = std::make_shared<DS1603LConfig>();
   }
   init_driver();
+  repeat_event_ = event_loop()->onRepeat(read_interval_, [this]() { update(); });
 }
 
-DS1603LSensor::~DS1603LSensor() { deinit_driver(); }
+DS1603LSensor::~DS1603LSensor() {
+  if (repeat_event_ != nullptr) {
+    repeat_event_->remove(event_loop());
+    repeat_event_ = nullptr;
+  }
+  deinit_driver();
+}
 
 bool DS1603LSensor::init_driver() {
   if (driver_handle_ != nullptr) {
@@ -138,9 +146,9 @@ void DS1603LSensor::update() {
 
   // Set the output value to the distance in meters
   if (is_connected_ && filtered_distance_ != 0xFFFF) {
-    set_output(filtered_distance_ / 1000.0f);
+    emit(filtered_distance_ / 1000.0f);
   } else {
-    set_output(0.0f);
+    emit(0.0f);
   }
 }
 

@@ -28,7 +28,7 @@
       "email": "wouter@cityhydronics.hk"
     }
   ],
-  "frameworks": ["espidf"],
+  "frameworks": ["arduino", "espidf"],
   "platforms": ["espressif32"],
   "dependencies": {
     "sensesp": "^3.0.0"
