@@ -1,5 +1,7 @@
 # SensESP DS1603L Sensor Library
 
+![DS1603L sensor](images/DS1603L.jpg)
+
 [![SensESP Compatible](https://img.shields.io/badge/SensESP-v3.0%2B-blue.svg)](https://github.com/SignalK/SensESP)
 [![PlatformIO Compatible](https://img.shields.io/badge/PlatformIO-Latest-blue.svg)](https://platformio.org)
 [![ESP-IDF Compatible](https://img.shields.io/badge/ESP--IDF-v5.0+-blue.svg)](https://github.com/espressif/esp-idf)
@@ -53,7 +55,7 @@ This component provides a complete, production-ready driver for the DS1603L ultr
 | TX          | GPIO22*   | Sensor transmit to ESP receive   |
 | RX          | GPIO27*   | Sensor receive from ESP transmit |
 
-*Default pins - configurable in code
+*Default pins - configurable in code - RX is never used and can be omitted
 
 ## Installation
 
@@ -174,8 +176,8 @@ void app_main(void)
 {
     // Configure sensor
     ds1603l_config_t config = DS1603L_DEFAULT_CONFIG();
-    config.tx_pin = 27;  // ESP32 TX to sensor RX
-    config.rx_pin = 22;  // ESP32 RX to sensor TX
+    config.tx_pin = 16;  // ESP32 TX to sensor RX
+    config.rx_pin = 17;  // ESP32 RX to sensor TX
     config.tank_height_mm = 1000;  // 1-meter tank
 
     // Initialize sensor
@@ -304,8 +306,8 @@ The `DS1603L_DEFAULT_CONFIG()` macro provides sensible defaults:
 ```c
 {
     .uart_num = UART_NUM_2,
-    .tx_pin = 27,
-    .rx_pin = 22,
+    .tx_pin = 16,
+    .rx_pin = 17,
     .baud_rate = 9600,
     .uart_buffer_size = 256,
     .read_timeout_ms = 5000,
@@ -322,8 +324,8 @@ ds1603l_config_t config = DS1603L_DEFAULT_CONFIG();
 
 // Customize specific parameters
 config.uart_num = UART_NUM_1;          // Use UART1 instead
-config.tx_pin = 17;                    // Different TX pin
-config.rx_pin = 16;                    // Different RX pin
+config.tx_pin = 27;                    // Different TX pin (yellow - never used)
+config.rx_pin = 26;                    // Different RX pin (white)
 config.filter_size = 20;               // Larger filter for more stability
 config.tank_height_mm = 2000;          // 2-meter tank
 config.read_timeout_ms = 3000;         // Faster reading rate
